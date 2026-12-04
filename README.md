@@ -13,7 +13,7 @@ you actually need. On the author's machine it reclaimed about **70 GB**.
 
 - **Dry-run by default** — run it without `--delete` and it only *shows* what it
   found; nothing is deleted until you explicitly ask.
-- **Typed confirmation** — deletion requires typing `da` at an interactive prompt,
+- **Typed confirmation** — deletion requires typing `yes` at an interactive prompt,
   and is aborted automatically if no interactive confirmation is possible.
 - **Location allowlist** — in a full-disk scan, only files in recognized
   crash-dump locations are deleted by default. Files whose `.dmp` extension is
@@ -35,28 +35,60 @@ you actually need. On the author's machine it reclaimed about **70 GB**.
   reach system folders such as `C:\Windows\Minidump`. Without elevation it still
   runs, but system locations are skipped.
 
-## Usage
+## How to use the script
 
-Open an **Administrator** terminal, then:
+Open **CMD or PowerShell as administrator**, change into the folder that contains
+the script, and run one of the commands below.
 
-```powershell
-# Preview only (nothing is deleted) - scans known dump locations
+> **Note:** on some systems the command is `py` instead of `python`. If `python`
+> does nothing (or opens the Microsoft Store), use `py`, for example:
+>
+> ```
+> C:\Users\LazarPC\Documents\dump_script>py dmp_cleaner.py --full --delete
+> ```
+
+**Option 1 — Find dumps in the standard locations.**
+
+```
 python dmp_cleaner.py
+```
 
-# Delete, after a typed confirmation
+Nothing is deleted.
+
+**Option 2 — Find and delete dumps from the standard locations.**
+
+```
 python dmp_cleaner.py --delete
+```
 
-# Scan the ENTIRE system drive, not just known locations
+**Option 3 — Scan the entire C: drive.**
+
+```
 python dmp_cleaner.py --full
+```
 
-# Full scan that also deletes .dmp files outside known dump locations (use with care)
+Shows recognized and unknown dumps separately. Nothing is deleted.
+
+**Option 4 — Scan the entire C: drive and delete only the recognized dumps.**
+
+```
+python dmp_cleaner.py --full --delete
+```
+
+Unknown dumps are listed but not deleted.
+
+**Option 5 — Scan the entire C: drive and include all dumps in one list.**
+
+```
 python dmp_cleaner.py --full --include-unknown
+```
 
-# Keep the single newest dump (e.g. for crash analysis)
-python dmp_cleaner.py --delete --keep-newest 1
+Nothing is deleted.
 
-# Only touch dumps older than 7 days
-python dmp_cleaner.py --delete --older-than 7
+**Option 6 — Scan the entire C: drive and delete all dumps found, including unknown ones.**
+
+```
+python dmp_cleaner.py --full --include-unknown --delete
 ```
 
 Flags combine freely, e.g. `python dmp_cleaner.py --full --delete --keep-newest 1`.
@@ -98,20 +130,16 @@ shown in a separate "skipped" list so you can review it before deciding.
 ## Example output
 
 ```
-Trazim dump fajlove...
-  Skeniram: C:\Users\You\AppData\Local\CrashDumps
+Looking for dump files...
+  Scanning: C:\Users\You\AppData\Local\CrashDumps
   ...
 
-Pronadjeno 9 fajlova, ukupno 16.22 MB:
+Found 9 files, 16.22 MB in total:
 
-    Velicina  Izmenjen          Putanja
+        Size  Modified          Path
      3.64 MB  2026-12-02 18:24  C:\Users\You\AppData\Local\CrashDumps\app.exe.14068.dmp
      ...
 
-Ovo je bio samo pregled - nista nije obrisano.
-Za brisanje pokreni ponovo sa --delete
+This was a preview only - nothing was deleted.
+To delete, run again with --delete
 ```
-
-> The command-line output is currently in Serbian (Latin, no diacritics). The tool
-> itself is fully functional in that form; the messages can be translated to English
-> on request.
