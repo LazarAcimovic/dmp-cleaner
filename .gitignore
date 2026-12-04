@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+
+# Crash dumps - never commit actual dump files
+*.dmp
+*.mdmp
+*.hdmp
+
+# Local, machine-specific output and run notes (contain personal file paths)
+svi_dmp.txt
+pokretanja.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

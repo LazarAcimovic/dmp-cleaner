@@ -1,0 +1,117 @@
+# dmp_cleaner
+
+A safe command-line tool for finding and deleting Windows crash-dump files
+(`.dmp`, `.mdmp`, `.hdmp`) to reclaim disk space.
+
+Windows and applications write crash dumps automatically when they fail. They are
+useful while diagnosing the crash, but afterwards they are pure dead weight — a
+single kernel or application dump can be several gigabytes. This tool locates them
+and lets you delete them, with multiple guard rails so you never remove something
+you actually need. On the author's machine it reclaimed about **70 GB**.
+
+## Features
+
+- **Dry-run by default** — run it without `--delete` and it only *shows* what it
+  found; nothing is deleted until you explicitly ask.
+- **Typed confirmation** — deletion requires typing `da` at an interactive prompt,
+  and is aborted automatically if no interactive confirmation is possible.
+- **Location allowlist** — in a full-disk scan, only files in recognized
+  crash-dump locations are deleted by default. Files whose `.dmp` extension is
+  ambiguous (e.g. **Oracle Data Pump** database exports) are listed for review but
+  kept untouched.
+- **Symlink / junction safe** — reparse points are skipped, so the scan cannot
+  follow a junction out of scope or loop forever.
+- **Keep the newest** — `--keep-newest N` preserves the N most recent dumps in case
+  you still need them for root-cause analysis.
+- **Age filter** — `--older-than N` targets only dumps older than N days.
+- **Robust deletion** — files that are read-only or in use are handled gracefully
+  and reported, never crashing the run.
+
+## Requirements
+
+- Windows
+- Python 3.6 or newer
+- An **elevated (Administrator)** Command Prompt or PowerShell, so the tool can
+  reach system folders such as `C:\Windows\Minidump`. Without elevation it still
+  runs, but system locations are skipped.
+
+## Usage
+
+Open an **Administrator** terminal, then:
+
+```powershell
+# Preview only (nothing is deleted) - scans known dump locations
+python dmp_cleaner.py
+
+# Delete, after a typed confirmation
+python dmp_cleaner.py --delete
+
+# Scan the ENTIRE system drive, not just known locations
+python dmp_cleaner.py --full
+
+# Full scan that also deletes .dmp files outside known dump locations (use with care)
+python dmp_cleaner.py --full --include-unknown
+
+# Keep the single newest dump (e.g. for crash analysis)
+python dmp_cleaner.py --delete --keep-newest 1
+
+# Only touch dumps older than 7 days
+python dmp_cleaner.py --delete --older-than 7
+```
+
+Flags combine freely, e.g. `python dmp_cleaner.py --full --delete --keep-newest 1`.
+
+### Options
+
+| Flag | Description |
+|------|-------------|
+| `--delete` | Delete the files found (asks for confirmation first). Without it, the tool only previews. |
+| `--full` | Scan the whole system drive instead of only known dump locations. |
+| `--include-unknown` | With `--full`, also delete `.dmp` files that are *not* in a recognized dump location. |
+| `--older-than N` | Only consider dumps older than N days. |
+| `--keep-newest N` | Keep the N most recent dumps (never delete them). |
+
+## How it decides what is safe to delete
+
+Locations scanned by default (without `--full`):
+
+- `...\AppData\Local\CrashDumps` (per-user and service profiles)
+- `C:\Windows\Minidump` and `C:\Windows\MEMORY.DMP`
+- `C:\Windows\LiveKernelReports`
+- `%ProgramData%\Microsoft\Windows\WER` (Windows Error Reporting)
+- SQL Server `...\MSSQL\Log` crash minidumps
+
+With `--full`, the tool scans the entire drive, but — unless you pass
+`--include-unknown` — it only deletes files that sit in a recognized dump location
+(`CrashDumps`, `Minidump`, `WER`, `LiveKernelReports`, `Crashpad`, `Temp`,
+SQL `SQLDmpr`, `MEMORY.DMP`). Everything else — for example an **Oracle Data Pump**
+export, which also uses the `.dmp` extension but is a real database backup — is
+shown in a separate "skipped" list so you can review it before deciding.
+
+## Safety notes
+
+- Always run the preview first and read the list before using `--delete`.
+- The `.dmp` extension is **not** exclusive to crash dumps. Treat anything in the
+  "skipped / unknown" list as potentially important data.
+- The tool never deletes a file it did not show you.
+
+## Example output
+
+```
+Trazim dump fajlove...
+  Skeniram: C:\Users\You\AppData\Local\CrashDumps
+  ...
+
+Pronadjeno 9 fajlova, ukupno 16.22 MB:
+
+    Velicina  Izmenjen          Putanja
+     3.64 MB  2026-12-02 18:24  C:\Users\You\AppData\Local\CrashDumps\app.exe.14068.dmp
+     ...
+
+Ovo je bio samo pregled - nista nije obrisano.
+Za brisanje pokreni ponovo sa --delete
+```
+
+> The command-line output is currently in Serbian (Latin, no diacritics). The tool
+> itself is fully functional in that form; the messages can be translated to English
+> on request.
