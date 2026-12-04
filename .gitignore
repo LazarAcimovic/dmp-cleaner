@@ -17,12 +17,6 @@ env/
 svi_dmp.txt
 pokretanja.txt
 
-# Screenshots (local only, not committed)
-s1.png
-s2.png
-s3.png
-s4.png
-
 # OS / editor
 .DS_Store
 Thumbs.db

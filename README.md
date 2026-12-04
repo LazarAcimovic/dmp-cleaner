@@ -129,25 +129,25 @@ shown in a separate "skipped" list so you can review it before deciding.
 
 ## Screenshots
 
-![Preview scan of standard dump locations](s1.png)
+![Preview scan of standard dump locations](screenshots/s1.png)
 
 Running the script with no flags scans the standard crash-dump locations and
 lists what it found (10 files, 17.54 MB) — a preview only, nothing is deleted
 yet.
 
-![Deleting the previewed files](s2.png)
+![Deleting the previewed files](screenshots/s2.png)
 
 Running again with `--delete` shows the same list, asks for typed confirmation
 (`da`), and then deletes the files, freeing 17.54 MB.
 
-![Full-disk scan skipping unrecognized dump files](s3.png)
+![Full-disk scan skipping unrecognized dump files](screenshots/s3.png)
 
 A `--full --delete` scan checks the entire `C:` drive. It warns that `.dmp` is
 not exclusive to crash dumps, skips 1 file (302.17 MB) that sits outside the
 recognized dump locations, and only deletes the 9 recognized dump files it
 found (409.23 MB).
 
-![Deleting the unrecognized file with --include-unknown](s4.png)
+![Deleting the unrecognized file with --include-unknown](screenshots/s4.png)
 
 Adding `--include-unknown` to a `--full --delete` scan also targets the
 previously skipped file, asks for confirmation, and deletes it too (302.17 MB
