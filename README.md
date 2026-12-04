@@ -4,7 +4,7 @@ A safe command-line tool for finding and deleting Windows crash-dump files
 (`.dmp`, `.mdmp`, `.hdmp`) to reclaim disk space.
 
 Windows and applications write crash dumps automatically when they fail. They are
-useful while diagnosing the crash, but afterwards they are pure dead weight — a
+useful while diagnosing the crash, but afterwards they are pure dead weight. Basically, a
 single kernel or application dump can be several gigabytes. This tool locates them
 and lets you delete them, with multiple guard rails so you never remove something
 you actually need. On the author's machine it reclaimed about **70 GB**.
@@ -126,6 +126,32 @@ shown in a separate "skipped" list so you can review it before deciding.
 - The `.dmp` extension is **not** exclusive to crash dumps. Treat anything in the
   "skipped / unknown" list as potentially important data.
 - The tool never deletes a file it did not show you.
+
+## Screenshots
+
+![Preview scan of standard dump locations](s1.png)
+
+Running the script with no flags scans the standard crash-dump locations and
+lists what it found (10 files, 17.54 MB) — a preview only, nothing is deleted
+yet.
+
+![Deleting the previewed files](s2.png)
+
+Running again with `--delete` shows the same list, asks for typed confirmation
+(`da`), and then deletes the files, freeing 17.54 MB.
+
+![Full-disk scan skipping unrecognized dump files](s3.png)
+
+A `--full --delete` scan checks the entire `C:` drive. It warns that `.dmp` is
+not exclusive to crash dumps, skips 1 file (302.17 MB) that sits outside the
+recognized dump locations, and only deletes the 9 recognized dump files it
+found (409.23 MB).
+
+![Deleting the unrecognized file with --include-unknown](s4.png)
+
+Adding `--include-unknown` to a `--full --delete` scan also targets the
+previously skipped file, asks for confirmation, and deletes it too (302.17 MB
+freed).
 
 ## Example output
 
